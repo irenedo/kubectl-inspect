@@ -1,10 +1,34 @@
 package tui
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/irenedo/kubectl-inspect/pkg/explain"
 )
+
+func TestMatchingNodes(t *testing.T) {
+	roots := makeTestTree()
+	spec := roots[0]
+	selector := spec.Children[1]
+	key := selector.Children[0]
+	for _, tc := range []struct {
+		query string
+		want  []*explain.Node
+	}{
+		{" KE ", []*explain.Node{key}},
+		{"selector.key", nil},
+		{"integer", nil},
+		{" \t ", roots},
+	} {
+		if got := matchingNodes(roots, tc.query); !slices.Equal(got, tc.want) {
+			t.Errorf("matchingNodes(%q) = %v, want %v", tc.query, got, tc.want)
+		}
+	}
+	if spec.Expanded || selector.Expanded {
+		t.Fatal("search expanded a collapsed branch")
+	}
+}
 
 func makeTestTree() []*explain.Node {
 	grandchild1 := &explain.Node{Name: "key", TypeStr: "string", FieldType: explain.FieldTypeScalar, Depth: 2, Path: "spec.selector.key"}

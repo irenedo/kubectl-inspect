@@ -16,9 +16,12 @@ type treeLoadedMsg struct {
 }
 
 type detailLoadedMsg struct {
-	path   string
-	result explain.DetailResult
+	path       string
+	generation uint64
+	result     explain.DetailResult
 }
+
+type detailDueMsg uint64
 
 type errMsg struct {
 	err error
@@ -47,13 +50,15 @@ type Model struct {
 	visibleNodes []*explain.Node
 	cursor       int
 	treeScroll   int
+	search       propertySearch
 
-	detailText      string
-	detailLineCount int
-	detailScroll    int
-	detailLoading   bool
-	lastDetailPath  string
-	lastFetchTime   time.Time
+	detailText       string
+	detailLineCount  int
+	detailScroll     int
+	detailLoading    bool
+	lastDetailPath   string
+	lastFetchTime    time.Time
+	detailGeneration uint64
 
 	copiedPath string
 
@@ -113,10 +118,11 @@ func (m Model) fetchDetailCmd() tea.Cmd {
 	}
 	node := m.visibleNodes[m.cursor]
 	path := node.Path
+	generation := m.detailGeneration
 	return func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
 		result := m.fetcher.FetchDetail(ctx, path)
-		return detailLoadedMsg{path: path, result: result}
+		return detailLoadedMsg{path: path, generation: generation, result: result}
 	}
 }
