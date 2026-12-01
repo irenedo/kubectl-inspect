@@ -749,10 +749,8 @@ func TestUpdate_MouseClickInTreePane(t *testing.T) {
 		t.Fatalf("expected cursor at 0, got %d", m.cursor)
 	}
 
-	// Simulate clicking on second node (row 1 in tree, mouse Y=3 because tree row 0 is at screen Y=2)
-	// Tree pane width with leftRatio=0.4 on width 120: (120-2-1)*0.4 = 46.8 -> 46
-	// Click at X=10 (within tree pane), Y=3 (second line of tree view = tree row 1)
-	msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 3}
+	// The search box is at Y=2, so the second node is at Y=4.
+	msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 4}
 	updated, cmd := m.Update(msg)
 	model := updated.(Model)
 	if model.cursor != 1 {
@@ -765,12 +763,12 @@ func TestUpdate_MouseClickOnFirstRow(t *testing.T) {
 	m, _ := newTestModel(t)
 	m = loadTree(t, m)
 
-	// Click on first tree row: Y=2 (since content starts at screen Y=2, treeScroll=0)
-	msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 2}
+	// Click the first tree row below the search box.
+	msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 3}
 	updated, _ := m.Update(msg)
 	model := updated.(Model)
 	if model.cursor != 0 {
-		t.Fatalf("expected cursor at 0 after clicking first row (Y=2), got %d", model.cursor)
+		t.Fatalf("expected cursor at 0 after clicking first row (Y=3), got %d", model.cursor)
 	}
 }
 
@@ -779,10 +777,9 @@ func TestUpdate_MouseClickYCoordinateMapping(t *testing.T) {
 	m = loadTree(t, m)
 
 	// Verify Y coordinates for all visible rows (only rows with actual nodes)
-	// The content starts at Y=2 (after border at Y=0 and title bar at Y=1)
-	// Each visible node at index i is at screen Y = 2 + i
+	// The tree starts at Y=3, below the border, title, and search box.
 	for i := range m.visibleNodes {
-		y := 2 + i
+		y := 3 + i
 		msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: y}
 		updated, _ := m.Update(msg)
 		model := updated.(Model)
@@ -838,13 +835,13 @@ func TestUpdate_MouseClickOnExpandableNode_CollapsesIt(t *testing.T) {
 	preCollapseCount := len(m.visibleNodes)
 
 	// Now click on the expanded node at the correct screen position
-	// Tree content starts at screen Y=2, treeScroll=0, so node at index idx
+	// Tree content starts at screen Y=3, treeScroll=0, so node at index idx
 	// is at screen Y = 2 + (idx + treeScroll) = 2 + idx
 	msg := tea.MouseMsg{
 		Action: tea.MouseActionPress,
 		Button: tea.MouseButtonLeft,
 		X:      10, // within tree pane
-		Y:      2 + idx,
+		Y:      3 + idx,
 	}
 	updated, cmd := m.Update(msg)
 	model := updated.(Model)
@@ -890,7 +887,7 @@ func TestUpdate_MouseClickOnExpandableNode_ExpandsIt(t *testing.T) {
 		Action: tea.MouseActionPress,
 		Button: tea.MouseButtonLeft,
 		X:      10,
-		Y:      2 + idx,
+		Y:      3 + idx,
 	}
 	updated, cmd := m.Update(msg)
 	model := updated.(Model)
@@ -928,7 +925,7 @@ func TestUpdate_MouseClickOnNonExpandableNode_NoExpand(t *testing.T) {
 		Action: tea.MouseActionPress,
 		Button: tea.MouseButtonLeft,
 		X:      10,
-		Y:      2 + scalarIdx,
+		Y:      3 + scalarIdx,
 	}
 	updated, _ := m.Update(msg)
 	model := updated.(Model)
@@ -1506,10 +1503,9 @@ func TestUpdate_MouseClick_NarrowWidthHelpWrapping(t *testing.T) {
 		t.Fatalf("expected helpHeight=3 at width 47, got %d", m.helpHeight())
 	}
 
-	// contentHeight = 40 - 3 - 3 = 34, content starts at Y=2
-	// Each node i is at screen Y = 2 + i
+	// The first content row (Y=2) belongs to the search box.
 	for i := range m.visibleNodes {
-		y := 2 + i
+		y := 3 + i
 		msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: y}
 		updated, _ := m.Update(msg)
 		model := updated.(Model)
@@ -1531,20 +1527,20 @@ func TestUpdate_MouseClick_NarrowWidthHelp3Lines(t *testing.T) {
 		t.Fatalf("expected helpHeight=3, got %d", m.helpHeight())
 	}
 
-	// Click on first node (Y=2 should select cursor 0)
-	msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 2}
+	// Click on the first node, immediately below the search box.
+	msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 3}
 	updated, _ := m.Update(msg)
 	model := updated.(Model)
 	if model.cursor != 0 {
-		t.Errorf("click at Y=2 (first node): expected cursor=0, got %d", model.cursor)
+		t.Errorf("click at Y=3 (first node): expected cursor=0, got %d", model.cursor)
 	}
 
-	// Click on second node (Y=3 should select cursor 1)
-	msg = tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 3}
+	// Click on the second node.
+	msg = tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: 4}
 	updated, _ = m.Update(msg)
 	model = updated.(Model)
 	if model.cursor != 1 {
-		t.Errorf("click at Y=3 (second node): expected cursor=1, got %d", model.cursor)
+		t.Errorf("click at Y=4 (second node): expected cursor=1, got %d", model.cursor)
 	}
 }
 
@@ -1700,7 +1696,7 @@ func TestUpdate_HandleTreeClick_CellBeyondVisibleNodes(t *testing.T) {
 
 	// Calculate a Y that's past the last visible node
 	lastNodeIdx := len(m.visibleNodes) - 1
-	y := 2 + lastNodeIdx + 5 // well past last visible node
+	y := 3 + lastNodeIdx + 5 // well past last visible node
 	msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: y}
 	updated, _ := m.Update(msg)
 	model := updated.(Model)
@@ -1784,7 +1780,7 @@ func TestMouseClick_NarrowWidthHelpWrapping2Lines(t *testing.T) {
 	}
 
 	for i := range m.visibleNodes {
-		y := 2 + i
+		y := 3 + i
 		msg := tea.MouseMsg{Action: tea.MouseActionPress, Button: tea.MouseButtonLeft, X: 10, Y: y}
 		updated, _ := m.Update(msg)
 		model := updated.(Model)

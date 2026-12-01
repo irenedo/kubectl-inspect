@@ -76,10 +76,17 @@ Flags:
 | `Left` | Expand or collapse branch |
 | `Right` | Expand or collapse branch |
 | `Tab` / `Shift-Tab` | Toggle focus between panes |
-| `Enter` | Copy field path to clipboard (e.g., `spec.replicas`) |
+| `-` or `/` | Focus the property search box (or click the box) |
+| `Enter` | Keep the filter and focus the results while editing; otherwise, copy the selected field path |
+| `Esc` | Clear the search and return to the tree |
 | `PgDown` / `Ctrl+D` | Scroll detail pane down |
 | `PgUp` / `Ctrl+U` | Scroll detail pane up |
-| `q` / `Ctrl+C` | Quit |
+| `q` / `Ctrl+C` | Quit (`q` is entered as text while editing the search) |
+
+Search matches part of a property name, ignoring case, including fields in
+collapsed branches. Results show the full path so fields with the same name
+can be distinguished. The `-` shortcut opens the search box; `/` remains
+available as an alternative.
 
 ## Development
 

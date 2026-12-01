@@ -36,6 +36,25 @@ func VisibleNodes(roots []*explain.Node) []*explain.Node {
 	return result
 }
 
+func matchingNodes(roots []*explain.Node, query string) []*explain.Node {
+	query = strings.ToLower(strings.TrimSpace(query))
+	if query == "" {
+		return VisibleNodes(roots)
+	}
+	var matches []*explain.Node
+	var visit func([]*explain.Node)
+	visit = func(nodes []*explain.Node) {
+		for _, node := range nodes {
+			if strings.Contains(strings.ToLower(node.Name), query) {
+				matches = append(matches, node)
+			}
+			visit(node.Children)
+		}
+	}
+	visit(roots)
+	return matches
+}
+
 func appendVisible(result []*explain.Node, node *explain.Node) []*explain.Node {
 	result = append(result, node)
 	if node.IsExpandable() && node.Expanded {
@@ -141,6 +160,9 @@ func FormatTreeLine(node *explain.Node, isSelected bool, width int) string {
 	plain := NodeLabel(node)
 	// Pad based on plain-text display width (colored has escape codes)
 	plainWidth := runewidth.StringWidth(plain)
+	if plainWidth > width {
+		return truncateOrPad(plain, width)
+	}
 	if plainWidth < width {
 		colored += strings.Repeat(" ", width-plainWidth)
 	}
